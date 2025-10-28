@@ -1,22 +1,20 @@
 <?php
-$server   = "localhost";
-$user     = "root";
-$password = "";
-$database = "prakwebdb";
+$conn = pg_connect("host=localhost dbname=prakwebdb user=postgres password=waely1234");
 
-$connect = mysqli_connect($server, $user, $password, $database);
-
-if (!$connect) {
-    die("Koneksi ke database gagal: " . mysqli_connect_error());
+if (!$conn) {
+    die("Koneksi ke PostgreSQL gagal: " . pg_last_error());
 }
+$sql_create = 'CREATE TABLE IF NOT EXISTS public."user" (
+    id SERIAL PRIMARY KEY,
+    username VARCHAR(50),
+    password VARCHAR(50)
+)';
+ 
+$result = pg_query($conn, $sql_create);
 
-$sql = "CREATE TABLE IF NOT EXISTS user (
-    id INT(11) AUTO_INCREMENT PRIMARY KEY,
-    username VARCHAR(50) NOT NULL,
-    password VARCHAR(255) NOT NULL
-)";
-
-if (!mysqli_query($connect, $sql)) {
-    die("Gagal membuat tabel user: " . mysqli_error($connect));
+if ($result) { 
+    echo "Koneksi ke Database Berhasil. ";
+} else { 
+    echo "Gagal membuat tabel: " . pg_last_error($conn); 
 }
 ?>

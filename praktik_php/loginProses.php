@@ -1,18 +1,25 @@
 <?php
 include "koneksi.php";
 
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $username = $_POST['username'] ?? '';
-    $password = md5($_POST['password'] ?? '');
+$username = $_POST['username'];
+$password = md5($_POST['password']);
 
-    $query = "SELECT * FROM user WHERE username='$username' AND password='$password'";
-    $result = mysqli_query($connect, $query);
-    $cek = mysqli_num_rows($result);
+$query = "SELECT * FROM public.\"user\" WHERE username = '$username' AND password = '$password'";
+$result = pg_query($conn, $query);
 
-    if ($cek > 0) {
-        echo "Anda berhasil login. Silahkan menuju <a href='homeAdmin.html'>Halaman HOME</a>";
-    } else {
-        echo "Anda gagal login. <a href='loginForm.html'>Login kembali</a>";
-    }
+if (!$result) {
+    die("Query gagal: " . pg_last_error($conn));
 }
+
+$cek = pg_num_rows($result);
+
+if ($cek > 0) {
+    echo "Anda berhasil login. Silakan menuju ";
+    echo "<a href='homeAdmin.html'>Halaman HOME</a>";
+} else {
+    echo "Anda gagal login. Silakan ";
+    echo "<a href='loginForm.html'>Login kembali</a>";
+}
+
+pg_close($conn);
 ?>
